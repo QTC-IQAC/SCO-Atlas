@@ -27,13 +27,15 @@
 
 ## Repository Structure
 
-- Current analysis layer: `Analysis/1-TMC_Thermodynamics/`.
-- Analysis notebooks: `Analysis/1-TMC_Thermodynamics/Notebooks/`.
-- Layer-specific notebook helpers: `Analysis/1-TMC_Thermodynamics/Notebooks/local_functions.py`.
-- Derived tables and CSV files: `Analysis/1-TMC_Thermodynamics/Outputs/`.
-- Bibliographic tools and journal data: `Analysis/1-TMC_Thermodynamics/Bibliography/`.
-- Local figures: `Analysis/1-TMC_Thermodynamics/Figures/`.
-- Versioned interactive maps: `Analysis/1-TMC_Thermodynamics/Figures/HTML/`.
+- Current analysis layer: `1-TMC_Thermodynamics/`.
+- Analysis notebooks: `1-TMC_Thermodynamics/Notebooks/`.
+- Layer-specific notebook helpers: `1-TMC_Thermodynamics/Notebooks/local_functions.py`.
+- Derived tables and CSV files: `1-TMC_Thermodynamics/Outputs/`.
+- Bibliographic tools and journal data: `1-TMC_Thermodynamics/Bibliography/`.
+- Local figures: `1-TMC_Thermodynamics/Figures/`.
+- Versioned interactive maps: `1-TMC_Thermodynamics/Figures/HTML/`.
+- Study overview: `docs/analysis_layers.md`. Numbered studies live directly at
+  the repository root; the solid-state development project remains independent.
 - Scientific and development notes: `Notes/`.
 - Main manuscript and ESI: `Manuscript/main.tex` and `Manuscript/esi.tex`.
 - LaTeX PDFs: `Manuscript/build/main.pdf` and `Manuscript/build/esi.pdf`.
@@ -74,7 +76,7 @@ The large ATLAS data are deliberately kept outside the Git repository:
 └── *.py
 ```
 
-System indexes in `Analysis/1-TMC_Thermodynamics/Outputs/` store paths relative to the external
+System indexes in `1-TMC_Thermodynamics/Outputs/` store paths relative to the external
 `Data/` directory, for example `2-Systems/ABITEM/ABITEM.npy`. Notebooks load the
 serialized environment and call `system.set_paths_from_environment(env)` to
 restore local source and computation paths.
@@ -111,7 +113,7 @@ The data-store release and branch-compression instructions live in
   Draft replies in `Manuscript/Revision1/Reviewer_Comments.md`. Synchronize
   `Reviewer_Comments.tex` and rebuild its PDF only when requested by the user.
 - Figures are read through `Manuscript/figures`, a link to
-  `Analysis/1-TMC_Thermodynamics/Figures/`.
+  `1-TMC_Thermodynamics/Figures/`.
 - Do not edit prose unless requested. When discussing manuscript changes, propose
   LaTeX text in chat unless the user explicitly asks for direct modification.
 - Keep gas-phase molecular results distinct from experimental crystal or

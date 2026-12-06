@@ -78,7 +78,7 @@ paths to the local installation before running the workflow:
 
 ```python
 data_path     = "/path/to/SCO_ATLAS_V1/Data/"   # Update with your path
-analysis_path = "/path/to/SCO-Atlas/Analysis/1-TMC_Thermodynamics/"
+analysis_path = "/path/to/SCO-Atlas/1-TMC_Thermodynamics/"
 env_path      = data_path + "scope_env_atlas_v1.npy"
 figures_path  = analysis_path + "Figures/"
 ```

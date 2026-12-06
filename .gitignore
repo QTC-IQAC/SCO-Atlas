@@ -7,13 +7,13 @@ Database_95SCO_Kulik
 Database_95SCO_Kulik/*
 
 # Figures Tables and other data
-Analysis/*/Figures/*
-!Analysis/*/Figures/Tables/
-!Analysis/*/Figures/Tables/*.tex
-!Analysis/*/Figures/HTML/
-!Analysis/*/Figures/HTML/*.html
-!Analysis/*/Figures/HTML/*.csv
-!Analysis/*/Figures/HTML/README.md
+/*/Figures/*
+!/*/Figures/Tables/
+!/*/Figures/Tables/*.tex
+!/*/Figures/HTML/
+!/*/Figures/HTML/*.html
+!/*/Figures/HTML/*.csv
+!/*/Figures/HTML/README.md
 Manuscript*/
 Literature/
 Notes/
@@ -30,6 +30,5 @@ Tests/
 # Test Notebooks
 X-*.ipynb
 
-# Other Analysis
-!Analysis/1-TMC_Thermodynamics
-Analysis/*
+# Legacy local analysis material; published studies live at the repo root.
+/Analysis/
