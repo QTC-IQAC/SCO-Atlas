@@ -1,5 +1,8 @@
 # Interactive Ligand Maps
 
+These maps accompany the SCO ATLAS V1 analysis using SCOPE 1.0.3 and SCO
+add-on 1.0.1. See the [analysis-layer README](../../README.md) for setup.
+
 Notebook `Analysis/1-TMC_Thermodynamics/Notebooks/4-Ligand_Composition.ipynb` generates one
 interactive map and one associated data table for each ligand denticity:
 

@@ -4,6 +4,9 @@ __pycache__/
 .ipynb_checkpoints
 Data/
 Database_95SCO_Kulik
+Database_95SCO_Kulik/*
+
+# Figures Tables and other data
 Analysis/*/Figures/*
 !Analysis/*/Figures/Tables/
 !Analysis/*/Figures/Tables/*.tex
@@ -26,3 +29,7 @@ Tests/
 
 # Test Notebooks
 X-*.ipynb
+
+# Other Analysis
+!Analysis/1-TMC_Thermodynamics
+Analysis/*

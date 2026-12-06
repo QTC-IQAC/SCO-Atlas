@@ -3,6 +3,8 @@ ABITEM,hs,Rong-Jia Wei; Jun Tao; Rong-Bin Huang; Lan-Sun Zheng,2011,Inorg.Chem.,
 ABITEM,ls,Rong-Jia Wei; Jun Tao; Rong-Bin Huang; Lan-Sun Zheng,2011,Inorg.Chem.,10.1021/ic201142t,https://doi.org/10.1021/ic201142t,"['H18-C20-N6-S2-Fe', 'H8-C3-O']","['C-N-S', 'H18-C18-N4']",104.0,P 21/c
 ACAHUJ,hs,J.R.Thompson; R.J.Archer; C.S.Hawes; A.Ferguson; A.Wattiaux; C.Mathoniere; R.Clerac; P.E.Kruger,2012,Dalton Trans.,10.1039/c2dt31776a,https://doi.org/10.1039/c2dt31776a,"['O4-Cl', 'H33-C33-N9-O3-Fe']",['H11-C11-N3-O'],292.0,P -1
 ACAHUJ,ls,J.R.Thompson; R.J.Archer; C.S.Hawes; A.Ferguson; A.Wattiaux; C.Mathoniere; R.Clerac; P.E.Kruger,2012,Dalton Trans.,10.1039/c2dt31776a,https://doi.org/10.1039/c2dt31776a,"['O4-Cl', 'H33-C33-N9-O3-Fe']",['H11-C11-N3-O'],116.0,P -1
+ACEYOW,hs,M.Lutz; A.L.Spek; S.Gosiewska; R.J.M.Klein Gebbink; G.van Koten,2004,CSD Communication,,,"['F6-Sb', 'H18-C12-N6-Fe']",['H3-C2-N'],150.0,R -3
+ACEYOW,ls,M.Lutz; A.L.Spek; S.Gosiewska; R.J.M.Klein Gebbink; G.van Koten,2004,CSD Communication,,,"['F6-Sb', 'H18-C12-N6-Fe']",['H3-C2-N'],150.0,R -3
 ADAQUU,hs,H.Hagiwara; T.Masuda; T.Ohno; M.Suzuki; T.Udagawa; K.Murai,2017,Cryst.Growth Des.,10.1021/acs.cgd.7b01141,https://doi.org/10.1021/acs.cgd.7b01141,['H24-C25-N10-S2-Fe'],"['C-N-S', 'H24-C23-N8']",448.0,P 21/c
 ADAQUU,ls,H.Hagiwara; T.Masuda; T.Ohno; M.Suzuki; T.Udagawa; K.Murai,2017,Cryst.Growth Des.,10.1021/acs.cgd.7b01141,https://doi.org/10.1021/acs.cgd.7b01141,['H24-C25-N10-S2-Fe'],"['C-N-S', 'H24-C23-N8']",150.0,P 21/n
 ADAREF,hs,H.Hagiwara; T.Masuda; T.Ohno; M.Suzuki; T.Udagawa; K.Murai,2017,Cryst.Growth Des.,10.1021/acs.cgd.7b01141,https://doi.org/10.1021/acs.cgd.7b01141,['H28-C27-N10-S2-Fe'],"['C-N-S', 'H28-C25-N8']",250.0,P 21/c
@@ -171,8 +173,6 @@ CPOEFE,hs,W.R.Scheidt; D.K.Geiger; K.J.Haller,1982,J.Am.Chem.Soc.,10.1021/ja0036
 CPOEFE,ls,W.R.Scheidt; D.K.Geiger; K.J.Haller,1982,J.Am.Chem.Soc.,10.1021/ja00366a019,https://doi.org/10.1021/ja00366a019,['H52-C46-N6-Cl2-Fe'],"['H4-C5-N-Cl', 'H44-C36-N4']",98.0,P -1
 CUKWEM,hs,L.J.K.Cook; F.L.Thorp-Greenwood; T.P.Comyn; O.Cespedes; G.Chastanet; M.A.Halcrow,2015,Inorg.Chem.,10.1021/acs.inorgchem.5b00614,https://doi.org/10.1021/acs.inorgchem.5b00614,"['O4-Cl', 'H22-C24-N10-Fe']",['H11-C12-N5'],100.0,P 21/n
 CUKWEM,ls,L.J.K.Cook; F.L.Thorp-Greenwood; T.P.Comyn; O.Cespedes; G.Chastanet; M.A.Halcrow,2015,Inorg.Chem.,10.1021/acs.inorgchem.5b00614,https://doi.org/10.1021/acs.inorgchem.5b00614,"['O4-Cl', 'H22-C24-N10-Fe']",['H11-C12-N5'],100.0,P 21/n
-CUSWUK,hs,A.L.Rheingold,2015,CSD Communication,,,['H52-C40-N12-Fe'],"['H6-C4-N2', 'H40-C32-N8']",298.0,P -1
-CUSWUK,ls,A.L.Rheingold,2015,CSD Communication,,,['H52-C40-N12-Fe'],"['H6-C4-N2', 'H40-C32-N8']",298.0,P -1
 DAJJAZ,hs,Naiyin Li; V.Petricek; P.Coppens; J.Landrum,1985,"Acta Crystallogr.,Sect.C:Cryst.Struct.Commun.",10.1107/s0108270185005935,https://doi.org/10.1107/s0108270185005935,"['H6-C6', 'H38-C54-N6-Fe']","['H5-C5-N', 'H28-C44-N4']",?,P -1
 DAJJAZ,ls,Naiyin Li; V.Petricek; P.Coppens; J.Landrum,1985,"Acta Crystallogr.,Sect.C:Cryst.Struct.Commun.",,,"['H6-C6', 'H38-C54-N6-Fe']","['H5-C5-N', 'H28-C44-N4']",?,P -1
 DALNUD,hs,L.Bondi; S.Rodriguez-Jimenez; H.L.C.Feltham; A.L.Garden; S.Brooker,2021,Inorg.Chem.Front.,,,"['H3-C-N-O2', 'H36-B2-C42-N10-F2-Fe']","['H3-B-C-N', 'H15-C20-N4-F']",100.0,P -1
@@ -369,8 +369,6 @@ GOGSAZ,hs,B.Benaicha; Khanh Van Do; Aymen Yangui; N.Pittala; A.Lusson; M.Sy; G.B
 GOGSAZ,ls,B.Benaicha; Khanh Van Do; Aymen Yangui; N.Pittala; A.Lusson; M.Sy; G.Bouchez; H.Fourati; C.J.Gomez-Garcia; S.Triki; K.Boukheddaden,2019,Chemical Science,10.1039/c9sc02331c,https://doi.org/10.1039/c9sc02331c,"['H3-C8-N4-S', 'H48-C84-N24-O12-Fe', 'H3-C2-N']",['H8-C14-N4-O2'],100.0,P 21/c
 GOLVEK,hs,C.A.Kilner; M.A.Halcrow,2010,CSD Communication,,,"['B-F4', 'H6-C3-O', 'H26-C38-N10-Fe']",['H13-C19-N5'],150.0,C 2/c
 GOLVEK,ls,C.A.Kilner; M.A.Halcrow,2010,CSD Communication,,,"['B-F4', 'H6-C3-O', 'H26-C38-N10-Fe']",['H13-C19-N5'],150.0,C 2/c
-GUJFOH,hs,Xin Fang; Feng-Ju Yang; Hai-Yang Yu; Nai-Sheng Chen; Ming-Dong Huang; Jun-Dong Wang,2009,Inorg.Chem.Commun.,10.1016/j.inoche.2009.05.018,https://doi.org/10.1016/j.inoche.2009.05.018,"['H8-C4-O', 'H28-C42-N12-Fe']","['H6-C5-N2', 'H16-C32-N8']",293.0,P -1
-GUJFOH,ls,Xin Fang; Feng-Ju Yang; Hai-Yang Yu; Nai-Sheng Chen; Ming-Dong Huang; Jun-Dong Wang,2009,Inorg.Chem.Commun.,10.1016/j.inoche.2009.05.018,https://doi.org/10.1016/j.inoche.2009.05.018,"['H8-C4-O', 'H28-C42-N12-Fe']","['H6-C5-N2', 'H16-C32-N8']",293.0,P -1
 GUNHIJ,hs,Zhuo Wang; Li-Peng Zhou; Li-Xuan Cai; Chong-Bin Tian; Qing-Fu Sun,2020,Nano Res.,10.1007/s12274-020-2777-x,https://doi.org/10.1007/s12274-020-2777-x,"['H6-C14-N18-Fe', 'H2-O', 'H16-C6-N']",['H3-C7-N9'],100.0,P 21/c
 GUNHIJ,ls,Zhuo Wang; Li-Peng Zhou; Li-Xuan Cai; Chong-Bin Tian; Qing-Fu Sun,2020,Nano Res.,10.1007/s12274-020-2777-x,https://doi.org/10.1007/s12274-020-2777-x,"['H6-C14-N18-Fe', 'H2-O', 'H16-C6-N']",['H3-C7-N9'],100.0,P 21/c
 GUPHEH,hs,S.Ossinger; C.Nather; F.Tuczek,2020,"Acta Crystallogr.,Sect.E:Cryst.Commun.",10.1107/s2056989020009214,https://doi.org/10.1107/s2056989020009214,['H30-B2-C26-N10-Fe'],['H15-B-C13-N5'],200.0,P 21/c
@@ -495,8 +493,6 @@ JAGTOB,hs,O.Q.Munro; M.M.Ntshangase,2003,"Acta Crystallogr.,Sect.C:Cryst.Struct.
 JAGTOB,ls,O.Q.Munro; M.M.Ntshangase,2003,"Acta Crystallogr.,Sect.C:Cryst.Struct.Commun.",,,['H54-C56-N6-Fe'],"['H13-C6-N', 'H28-C44-N4']",296.0,P -1
 JANSAS,hs,J.Kusz; H.Spiering; P.Gutlich,2004,J.Appl.Crystallogr.,10.1107/s0021889804011720,https://doi.org/10.1107/s0021889804011720,"['B-F4', 'H48-C24-N24-Fe']",['H8-C4-N4'],10.0,R -3
 JANSAS,ls,J.Kusz; M.Zubko; R.B.Neder; P.Gutlich,2012,"Acta Crystallogr.,Sect.B:Struct.Sci.",10.1107/s0108768111053298,https://doi.org/10.1107/s0108768111053298,"['B-F4', 'H48-C24-N24-Fe']",['H8-C4-N4'],84.0,R -3
-JAPTIG,hs,Jan Janczak; R.Kubiak,2012,J.Coord.Chem.,10.1080/00958972.2012.696622,https://doi.org/10.1080/00958972.2012.696622,['H30-C44-N10-Fe'],"['H7-C6-N', 'H16-C32-N8']",295.0,P 21 21 21
-JAPTIG,ls,Jan Janczak; R.Kubiak,2012,J.Coord.Chem.,10.1080/00958972.2012.696622,https://doi.org/10.1080/00958972.2012.696622,['H30-C44-N10-Fe'],"['H7-C6-N', 'H16-C32-N8']",295.0,P 21 21 21
 JAQQIB,hs,L.Spiccia; G.D.Fallon; M.J.Grannas; P.J.Nichols; E.R.T.Tiekink,1998,Inorg.Chim.Acta,10.1016/s0020-1693(98)00122-4,https://doi.org/10.1016/s0020-1693(98)00122-4,"['F6-P', 'H25-C19-N6-S-Fe']","['H25-C18-N5', 'C-N-S']",?,P 21/n
 JAQQIB,ls,L.Spiccia; G.D.Fallon; M.J.Grannas; P.J.Nichols; E.R.T.Tiekink,1998,Inorg.Chim.Acta,10.1016/s0020-1693(98)00122-4,https://doi.org/10.1016/s0020-1693(98)00122-4,"['F6-P', 'H25-C19-N6-S-Fe']","['H25-C18-N5', 'C-N-S']",?,P 21/n
 JAQWAZ,hs,B.J.Childs; D.C.Craig; M.L.Scudder; H.A.Goodwin,1998,Aust.J.Chem.,10.1071/c97202,https://doi.org/10.1071/c97202,"['H2-O', 'C-O3-F3-S', 'H26-C28-N10-Fe']",['H13-C14-N5'],?,P b c n
@@ -641,10 +637,6 @@ NAKFUE,hs,W.Zeni; M.Seifried; C.Knoll; J.M.Welch; G.Giester; B.Stoger; W.Artner;
 NAKFUE,ls,W.Zeni; M.Seifried; C.Knoll; J.M.Welch; G.Giester; B.Stoger; W.Artner; M.Reissner; D.Muller; P.Weinberger,2020,Dalton Trans.,10.1039/d0dt03315d,https://doi.org/10.1039/d0dt03315d,"['B-F4', 'H3-C2-N', 'H24-C18-N24-O12-Fe']",['H4-C3-N4-O2'],100.2,R -3
 NALPIB,hs,L.G.Lavrenova; A.V.Virovets; E.V.Peresypkina; A.D.Strekalova; D.A.Piryazev; V.A.Daletsky; L.A.Sheludyakova; S.F.Vasilevsky,2012,Inorg.Chim.Acta,10.1016/j.ica.2011.11.030,https://doi.org/10.1016/j.ica.2011.11.030,"['N-O3', 'H44-C32-N12-Fe']",['H22-C16-N6'],123.0,P -1
 NALPIB,ls,L.G.Lavrenova; A.V.Virovets; E.V.Peresypkina; A.D.Strekalova; D.A.Piryazev; V.A.Daletsky; L.A.Sheludyakova; S.F.Vasilevsky,2012,Inorg.Chim.Acta,10.1016/j.ica.2011.11.030,https://doi.org/10.1016/j.ica.2011.11.030,"['N-O3', 'H44-C32-N12-Fe']",['H22-C16-N6'],123.0,P -1
-NALPOF,hs,I.Vernik; D.V.Stynes,1996,Inorg.Chem.,10.1021/ic9602761,https://doi.org/10.1021/ic9602761,"['H2-C-Cl2', 'H37-B2-C43-N9-O4-Fe']","['C6-N4', 'H5-C5-N', 'H32-B2-C32-N4-O4']",?,P 21
-NALPOF,ls,I.Vernik; D.V.Stynes,1996,Inorg.Chem.,10.1021/ic9602761,https://doi.org/10.1021/ic9602761,"['H2-C-Cl2', 'H37-B2-C43-N9-O4-Fe']","['C6-N4', 'H5-C5-N', 'H32-B2-C32-N4-O4']",?,P 21
-NALRAT,hs,I.Vernik; D.V.Stynes,1996,Inorg.Chem.,10.1021/ic9602761,https://doi.org/10.1021/ic9602761,"['H2-C-Cl2', 'H50-B2-C38-N6-O4-Fe']","['H9-C3-N', 'H32-B2-C32-N4-O4']",?,P -1
-NALRAT,ls,I.Vernik; D.V.Stynes,1996,Inorg.Chem.,10.1021/ic9602761,https://doi.org/10.1021/ic9602761,"['H2-C-Cl2', 'H50-B2-C38-N6-O4-Fe']","['H9-C3-N', 'H32-B2-C32-N4-O4']",?,P -1
 NALRIB,hs,I.Vernik; D.V.Stynes,1996,Inorg.Chem.,10.1021/ic9602761,https://doi.org/10.1021/ic9602761,"['H2-C-Cl2', 'H54-B2-C42-N6-O4-Fe']","['H11-C5-N', 'H32-B2-C32-N4-O4']",?,P -1
 NALRIB,ls,I.Vernik; D.V.Stynes,1996,Inorg.Chem.,,,"['H2-C-Cl2', 'H54-B2-C42-N6-O4-Fe']","['H11-C5-N', 'H32-B2-C32-N4-O4']",?,P -1
 NALROH,hs,I.Vernik; D.V.Stynes,1996,Inorg.Chem.,10.1021/ic9602761,https://doi.org/10.1021/ic9602761,['H34-B2-C18-N6-O4-F4-Fe'],"['H12-B2-C8-N4-O4-F4', 'H11-C5-N']",?,P 21/n
@@ -683,8 +675,6 @@ NIPMEF,hs,N.Brefuel; S.Shova; J.-P.Tuchagues,2007,Eur.J.Inorg.Chem.,,,['H17-C16-
 NIPMEF,ls,N.Brefuel; S.Shova; J.-P.Tuchagues,2007,Eur.J.Inorg.Chem.,,,['H17-C16-N7-S2-Fe'],"['C-N-S', 'H17-C14-N5']",180.0,P 21/c
 NIQFUP,hs,M.Seredyuk; A.B.Gaspar; J.Kusz; G.Bednarek; P.Gutlich,2007,J.Appl.Crystallogr.,10.1107/s0021889807048571,https://doi.org/10.1107/s0021889807048571,"['O4-Cl', 'H33-C27-N7-Fe']",['H33-C27-N7'],250.0,P 21/c
 NIQFUP,ls,M.Seredyuk; A.B.Gaspar; J.Kusz; G.Bednarek; P.Gutlich,2007,J.Appl.Crystallogr.,10.1107/s0021889807048571,https://doi.org/10.1107/s0021889807048571,"['O4-Cl', 'H33-C27-N7-Fe']",['H33-C27-N7'],210.0,P 21/c
-NITQAJ,hs,K.Ito; T.Matsuo; I.Aritome; Y.Hisaeda; T.Hayashi,2008,Bull.Chem.Soc.Jpn.,10.1246/bcsj.81.76,https://doi.org/10.1246/bcsj.81.76,['H34-C42-N6-F12-Fe'],"['H5-C5-N', 'H24-C32-N4-F12']",100.0,C 2/m
-NITQAJ,ls,K.Ito; T.Matsuo; I.Aritome; Y.Hisaeda; T.Hayashi,2008,Bull.Chem.Soc.Jpn.,10.1246/bcsj.81.76,https://doi.org/10.1246/bcsj.81.76,['H34-C42-N6-F12-Fe'],"['H5-C5-N', 'H24-C32-N4-F12']",100.0,C 2/m
 NIXYAW,hs,L.L.Jamula; A.M.Brown; Dong Guo; J.K.McCusker,2014,Inorg.Chem.,,,"['F6-P', 'H22-C34-N6-O4-Fe']",['H11-C17-N3-O2'],173.0,P b c n
 NIXYAW,ls,L.L.Jamula; A.M.Brown; Dong Guo; J.K.McCusker,2014,Inorg.Chem.,,,"['F6-P', 'H22-C34-N6-O4-Fe']",['H11-C17-N3-O2'],173.0,P b c n
 NOGVIP,hs,A.A.Salaudeen; C.A.Kilner; M.A.Halcrow,2008,Polyhedron,10.1016/j.poly.2008.05.013,https://doi.org/10.1016/j.poly.2008.05.013,"['H3-C2-N', 'H25-C20-N9-S2-Fe']","['H3-C2-N', 'C-N-S', 'H22-C16-N6']",150.0,P 21/c
@@ -705,8 +695,6 @@ NUMVUP,hs,A.L.Rheingold; S.Trofimenko,2020,CSD Communication,,,['H36-B2-C26-N12-
 NUMVUP,ls,A.L.Rheingold; S.Trofimenko,2020,CSD Communication,,,['H36-B2-C26-N12-S2-Fe'],['H18-B-C13-N6-S'],150.2,P 21/n
 NUWGAO,hs,N.Haque; B.Neumann; I.-P.Lorenz,2010,"Z.Naturforsch.,B:Chem.Sci.",,,"['C-O3-F3-S', 'H36-C42-N6-Fe']",['H12-C14-N2'],200.0,R -3
 NUWGAO,ls,N.Haque; B.Neumann; I.-P.Lorenz,2010,"Z.Naturforsch.,B:Chem.Sci.",,,"['C-O3-F3-S', 'H36-C42-N6-Fe']",['H12-C14-N2'],200.0,R -3
-OBAMOV,hs,N.C.Tomson; L.A.Labios; T.Weyhermuller; J.S.Figueroa; K.Wieghardt,2011,Inorg.Chem.,,,"['F6-P', 'H32-C22-N6-O-Fe']","['H5-C6-N-O', 'H24-C14-N4', 'H3-C2-N']",100.0,P 21/c
-OBAMOV,ls,N.C.Tomson; L.A.Labios; T.Weyhermuller; J.S.Figueroa; K.Wieghardt,2011,Inorg.Chem.,10.1021/ic2005979,https://doi.org/10.1021/ic2005979,"['F6-P', 'H32-C22-N6-O-Fe']","['H5-C6-N-O', 'H24-C14-N4', 'H3-C2-N']",100.0,P 21/c
 OBUJAW,hs,P.Cecchi; M.Berrettoni; M.Giorgetti; G.G.Lobbia; S.Calogero; L.Stievano,2001,Inorg.Chim.Acta,10.1016/s0020-1693(01)00399-1,https://doi.org/10.1016/s0020-1693(01)00399-1,['H14-B2-C24-N12-F18-Fe'],['H7-B-C12-N6-F9'],?,P 21/n
 OBUJAW,ls,P.Cecchi; M.Berrettoni; M.Giorgetti; G.G.Lobbia; S.Calogero; L.Stievano,2001,Inorg.Chim.Acta,10.1016/s0020-1693(01)00399-1,https://doi.org/10.1016/s0020-1693(01)00399-1,['H14-B2-C24-N12-F18-Fe'],['H7-B-C12-N6-F9'],?,P 21/n
 ODICAG,hs,S.Arata; T.Hamamatsu; T.Sato; T.Iihoshi; N.Matsumoto; S.Iijima,2007,Chem.Lett.,10.1246/cl.2007.778,https://doi.org/10.1246/cl.2007.778,"['F6-P', 'H42-C36-N12-Fe']",['H14-C12-N4'],200.1,C 2/c
@@ -849,8 +837,6 @@ RANCUG,hs,K.Nishi; N.Matsumoto; S.Iijima; M.A.Halcrow; Y.Sunatsuki; M.Kojima,201
 RANCUG,ls,K.Nishi; N.Matsumoto; S.Iijima; M.A.Halcrow; Y.Sunatsuki; M.Kojima,2011,Inorg.Chem.,10.1021/ic201993z,https://doi.org/10.1021/ic201993z,"['F6-P', 'Cl', 'H27-C18-N9-Fe']",['H9-C6-N3'],296.1,P 21/n
 RANDAN,hs,K.Nishi; N.Matsumoto; S.Iijima; M.A.Halcrow; Y.Sunatsuki; M.Kojima,2011,Inorg.Chem.,10.1021/ic201993z,https://doi.org/10.1021/ic201993z,"['F6-P', 'Cl', 'H33-C21-N9-Fe']",['H11-C7-N3'],296.1,P 21/c
 RANDAN,ls,K.Nishi; N.Matsumoto; S.Iijima; M.A.Halcrow; Y.Sunatsuki; M.Kojima,2011,Inorg.Chem.,10.1021/ic201993z,https://doi.org/10.1021/ic201993z,"['F6-P', 'Cl', 'H33-C21-N9-Fe']",['H11-C7-N3'],296.1,P 21/c
-RAPXOY,hs,J.K.Clegg; J.Cremers; A.J.Hogben; B.Breiner; M.M.J.Smulders; J.D.Thoburn; J.R.Nitschke,2013,Chemical Science,,,"['F6-P', 'H18-C12-N6-Fe']",['H3-C2-N'],180.0,R -3
-RAPXOY,ls,J.K.Clegg; J.Cremers; A.J.Hogben; B.Breiner; M.M.J.Smulders; J.D.Thoburn; J.R.Nitschke,2013,Chemical Science,,,"['F6-P', 'H18-C12-N6-Fe']",['H3-C2-N'],180.0,R -3
 RESWES,hs,D.L.Reger; J.R.Gardinier; J.D.Elgin; M.D.Smith; D.Hautot; G.J.Long; F.Grandjean,2006,Inorg.Chem.,10.1021/ic0607437,https://doi.org/10.1021/ic0607437,['H56-B2-C36-N12-Fe'],['H28-B-C18-N6'],150.0,C 2/c
 RESWES,ls,D.L.Reger; J.R.Gardinier; J.D.Elgin; M.D.Smith; D.Hautot; G.J.Long; F.Grandjean,2006,Inorg.Chem.,10.1021/ic0607437,https://doi.org/10.1021/ic0607437,['H56-B2-C36-N12-Fe'],['H28-B-C18-N6'],150.0,C 2/c
 REVFEF,hs,Y.Hasegawa; R.Sakamoto; K.Takahashi; H.Nishihara,2013,Inorg.Chem.,10.1021/ic302640m,https://doi.org/10.1021/ic302640m,"['B-F4', 'H6-C3-O', 'H30-C38-N10-Fe']",['H15-C19-N5'],110.0,P 21/c
@@ -1053,6 +1039,8 @@ WEPDED,hs,S.De; S.Tewary; D.Garnier; Yanling Li; G.Gontard; L.Lisnard; A.Flambar
 WEPDED,ls,S.De; S.Tewary; D.Garnier; Yanling Li; G.Gontard; L.Lisnard; A.Flambard; F.Breher; M.-L.Boillot; G.Rajaraman; R.Lescouezec,2018,Eur.J.Inorg.Chem.,,,"['C-O3-F3-S', 'H36-C27-N12-Fe']",['H12-C9-N4'],200.0,P 21/c
 WEQDEE,hs,B.W.Skelton,2018,CSD Communication,,,"['O4-Cl', 'H20-C20-N12-Fe']",['H10-C10-N6'],150.0,P 21/n
 WEQDEE,ls,B.W.Skelton,2018,CSD Communication,,,"['O4-Cl', 'H20-C20-N12-Fe']",['H10-C10-N6'],150.0,P 21/n
+WEXVON,hs,A.R.Craze; K.J.Howard-Smith; M.M.Bhadbhade; O.Mustonen; C.J.Kepert; C.E.Marjo; Feng Li,2018,Inorg.Chem.,10.1021/acs.inorgchem.8b00576,https://doi.org/10.1021/acs.inorgchem.8b00576,"['B-F4', 'H24-C16-N6-S2-Fe']",['H24-C16-N6-S2'],149.9,P 21/n
+WEXVON,ls,A.R.Craze; K.J.Howard-Smith; M.M.Bhadbhade; O.Mustonen; C.J.Kepert; C.E.Marjo; Feng Li,2018,Inorg.Chem.,10.1021/acs.inorgchem.8b00576,https://doi.org/10.1021/acs.inorgchem.8b00576,"['B-F4', 'H24-C16-N6-S2-Fe']",['H24-C16-N6-S2'],149.9,P 21/n
 WEYWEC,hs,B.J.Childs; D.C.Craig; K.A.Ross; M.L.Scudder; H.A.Goodwin,1994,Aust.J.Chem.,10.1071/ch9940891,https://doi.org/10.1071/ch9940891,"['H6-C6', 'H16-C24-N10-S2-Fe']",['H8-C12-N5-S'],?,P 21/c
 WEYWEC,ls,B.J.Childs; D.C.Craig; K.A.Ross; M.L.Scudder; H.A.Goodwin,1994,Aust.J.Chem.,10.1071/ch9940891,https://doi.org/10.1071/ch9940891,"['H6-C6', 'H16-C24-N10-S2-Fe']",['H8-C12-N5-S'],?,P 21/c
 WIDGOG,hs,J.S.Costa; K.Lappalainen; G.de Ruiter; M.Quesada; Jinkui Tang; I.Mutikainen; U.Turpeinen; C.M.Grunert; P.Gutlich; H.Z.Lazar; J.-F.Letard; P.Gamez; J.Reedijk,2007,Inorg.Chem.,10.1021/ic0624017,https://doi.org/10.1021/ic0624017,['H24-C26-N12-Fe'],"['C2-N3', 'H24-C22-N6']",173.0,C 2/c
@@ -1113,8 +1101,6 @@ XUGCEJ,hs,Dong-Hong Ren; Xiao-Li Sun; Ling Gu; Dan Qiu; Zaijun Li; Zhi-Guo Gu,20
 XUGCEJ,ls,Dong-Hong Ren; Xiao-Li Sun; Ling Gu; Dan Qiu; Zaijun Li; Zhi-Guo Gu,2015,Inorg.Chem.Commun.,10.1016/j.inoche.2014.11.006,https://doi.org/10.1016/j.inoche.2014.11.006,"['O4-Cl', 'H51-C45-N9-Fe']",['H17-C15-N3'],173.0,P 63
 XUGGEO,hs,Ting-Ting Ma; Xiao-Peng Sun; Zi-Shuo Yao; Jun Tao,2020,Inorg.Chem.Front.,,,['H24-C20-N6-Fe-Se2'],"['C-N-Se', 'H24-C18-N4']",290.0,P 21 21 21
 XUGGEO,ls,Ting-Ting Ma; Xiao-Peng Sun; Zi-Shuo Yao; Jun Tao,2020,Inorg.Chem.Front.,,,['H24-C20-N6-Fe-Se2'],"['C-N-Se', 'H24-C18-N4']",100.0,P 21
-XUKDIS,hs,L.J.K.Cook; R.Mohammed; G.Sherborne; T.D.Roberts; S.Alvarez; M.A.Halcrow,2015,Coord.Chem.Rev.,10.1016/j.ccr.2014.08.006,https://doi.org/10.1016/j.ccr.2014.08.006,"['B-F4', 'H3-C-N-O2', 'H26-C34-N14-Fe']",['H13-C17-N7'],150.0,P -1
-XUKDIS,ls,L.J.K.Cook; R.Mohammed; G.Sherborne; T.D.Roberts; S.Alvarez; M.A.Halcrow,2015,Coord.Chem.Rev.,10.1016/j.ccr.2014.08.006,https://doi.org/10.1016/j.ccr.2014.08.006,"['B-F4', 'H3-C-N-O2', 'H26-C34-N14-Fe']",['H13-C17-N7'],150.0,P -1
 XUKFEQ,hs,L.J.K.Cook; R.Mohammed; G.Sherborne; T.D.Roberts; S.Alvarez; M.A.Halcrow,2015,Coord.Chem.Rev.,10.1016/s0010-8545(15)00077-6,https://doi.org/10.1016/s0010-8545(15)00077-6,"['H3-C-N-O2', 'F6-P', 'H22-C28-N14-Fe']",['H11-C14-N7'],105.0,P 21/c
 XUKFEQ,ls,L.J.K.Cook; R.Mohammed; G.Sherborne; T.D.Roberts; S.Alvarez; M.A.Halcrow,2015,Coord.Chem.Rev.,10.1016/s0010-8545(15)00077-6,https://doi.org/10.1016/s0010-8545(15)00077-6,"['H3-C-N-O2', 'F6-P', 'H22-C28-N14-Fe']",['H11-C14-N7'],105.0,P 21/c
 XUKNUN,hs,M.-L.Boillot; S.Pillet; A.Tissot; E.Riviere; N.Claiser; C.Lecomte,2009,Inorg.Chem.,10.1021/ic802319c,https://doi.org/10.1021/ic802319c,['H44-C54-N6-Fe-Se2'],"['C-N-Se', 'H11-C13-N']",104.0,P n a 21

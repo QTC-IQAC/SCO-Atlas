@@ -4,6 +4,10 @@ The SCO ATLAS analyses are organized as chronological, self-contained layers.
 Each layer has a descriptive numbered name and owns its notebooks, derived
 outputs, figures, and any analysis-specific support files.
 
+The current layer, `1-TMC_Thermodynamics`, uses the SCO ATLAS **V1** dataset,
+SCOPE **1.0.3** (`scope-qc`) and SCO add-on **1.0.1** (`scope-sco`). See its
+[README](1-TMC_Thermodynamics/README.md) for extraction and configuration.
+
 ```text
 Analysis/
 └── 1-TMC_Thermodynamics/

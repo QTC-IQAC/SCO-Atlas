@@ -1,5 +1,4 @@
 refcode,path,status,ncrystals,n_HS,n_LS,n_other,temp_HS_diff,temp_LS_diff
-ACEYOW,2-Systems/ACEYOW01/ACEYOW01.npy,not_finished,2,2,0,0,"[173.0, 150.0]",[]
 FACGOI,2-Systems/FACGOI/FACGOI.npy,not_finished,1,0,1,0,[],[100.0]
 FEBPEJ,2-Systems/FEBPEJ/FEBPEJ.npy,not_finished,1,0,1,0,[],[120.0]
 FEYWIR,2-Systems/FEYWIR01/FEYWIR01.npy,not_finished,1,0,1,0,[],[100.0]
@@ -12,8 +11,10 @@ LUWPAU,2-Systems/LUWPAU/LUWPAU.npy,not_finished,2,0,2,0,[],"[293.1, 293.0]"
 MAFBAA,2-Systems/MAFBAA/MAFBAA.npy,not_finished,1,0,1,0,[],[100.0]
 MAFBEE,2-Systems/MAFBEE/MAFBEE.npy,not_finished,1,0,1,0,[],[100.0]
 MAFCIJ,2-Systems/MAFCIJ/MAFCIJ.npy,not_finished,1,0,1,0,[],[100.0]
+NALQAS,2-Systems/NALQAS/NALQAS.npy,not_finished,1,0,1,0,[],['?']
+NALQEW,2-Systems/NALQEW/NALQEW.npy,not_finished,1,0,1,0,[],['?']
+NALRAT,2-Systems/NALRAT/NALRAT.npy,not_finished,1,0,1,0,[],['?']
 NASTOS,2-Systems/NASTOS02/NASTOS02.npy,not_finished,1,0,1,0,[],[100.0]
 QIDLUL,2-Systems/QIDLUL/QIDLUL.npy,not_finished,2,1,0,1,[293.0],[]
 TELWEO,2-Systems/TELWEO/TELWEO.npy,not_finished,1,1,0,0,[100.0],[]
-WEXVON,2-Systems/WEXVON/WEXVON.npy,not_finished,1,0,1,0,[],[149.9]
 ZEQRAO,2-Systems/ZEQRAO/ZEQRAO.npy,not_finished,1,0,1,0,[],['?']

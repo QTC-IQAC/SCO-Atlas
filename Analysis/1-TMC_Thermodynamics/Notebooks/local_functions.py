@@ -202,15 +202,13 @@ def sanitize_filename(text):
 #### Optimized State Selection ##
 #################################
 def find_optimized_minimum(source):
-    """Return the valid optimized minimum, preferring b3lyp_opt over corr_opt."""
-    found, state = source.find_state('b3lyp_opt')
-    if found and state.check_minimum():
-        return True, state
-
-    found, state = source.find_state('corr_opt')
-    if found and state.check_minimum():
-        return True, state
-
+    """Return a minimum without negative modes, preferring b3lyp_opt to corr_opt."""
+    for name in ['b3lyp_opt', 'corr_opt']:
+        found, state = source.find_state(name)
+        if not found or not getattr(state, 'VNMs', []):
+            continue
+        if all(np.isfinite(vnm.freq_cm) and vnm.freq_cm >= 0 for vnm in state.VNMs):
+            return True, state
     return False, None
 
 def get_hs_ls_minimum_states(system):
@@ -226,8 +224,155 @@ def get_hs_ls_minimum_states(system):
     return hs_state, ls_state
 
 #################################
+#### Gaussian Spin Populations ##
+#################################
+_SPIN_NUMBER = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[DEde][-+]?\d+)?"
+_SPIN_ATOM = re.compile(rf"^\s*(\d+)\s+([A-Za-z]+)\s+({_SPIN_NUMBER})(?:\s+({_SPIN_NUMBER}))?\s*$")
+_SPIN_SCF = re.compile(rf"SCF Done:\s+E\(([^)]+)\)\s*=\s*({_SPIN_NUMBER})")
+_SPIN_CHARGE_MULT = re.compile(r"Charge\s*=\s*([-+]?\d+)\s+Multiplicity\s*=\s*(\d+)")
+_SPIN_S2 = re.compile(rf"S\*\*2 before annihilation\s+({_SPIN_NUMBER}),\s+after\s+({_SPIN_NUMBER})")
+_SPIN_S2_EXPECT = re.compile(rf"<S\*\*2>=\s*({_SPIN_NUMBER})")
+
+
+def _spin_float(text):
+    return float(text.replace("D", "E").replace("d", "e"))
+
+
+def read_gaussian_spin_populations(path):
+    """Use the final SCF's full-atom table, never the H-summed duplicate."""
+    record = dict(labels=[], charges=[], spins=[], frequencies=[], method="",
+                  energy=None, charge=None, multiplicity=None, s2_before=None,
+                  s2_after=None, normal=False, population_kind="")
+    active = None
+    table, serials = [], []
+    with open(path, errors="replace") as handle:
+        for line in handle:
+            match = _SPIN_CHARGE_MULT.search(line)
+            if match:
+                record["charge"], record["multiplicity"] = map(int, match.groups())
+            match = _SPIN_SCF.search(line)
+            if match:
+                record.update(method=match[1], energy=_spin_float(match[2]),
+                              labels=[], charges=[], spins=[], population_kind="",
+                              s2_before=None, s2_after=None, normal=False)
+                active = None
+            match = _SPIN_S2.search(line)
+            if match:
+                record["s2_before"], record["s2_after"] = map(_spin_float, match.groups())
+            elif (match := _SPIN_S2_EXPECT.search(line)):
+                record["s2_before"] = _spin_float(match[1])
+            if "Frequencies --" in line and "Frequencies ---" not in line:
+                record["frequencies"].extend(_spin_float(x) for x in line.split("--", 1)[1].split())
+            title = line.strip()
+            if title in ("Mulliken charges and spin densities:", "Mulliken charges:"):
+                active = "explicit" if "spin densities" in title else "charges_only"
+                table, serials = [], []
+                continue
+            if active:
+                match = _SPIN_ATOM.match(line)
+                if match:
+                    if active == "explicit" and match[4] is None:
+                        raise ValueError("Missing spin in full-atom Mulliken table")
+                    serials.append(int(match[1]))
+                    table.append((match[2], _spin_float(match[3]),
+                                  _spin_float(match[4]) if match[4] else None))
+                elif "Sum of Mulliken charges" in line:
+                    if not table or serials != list(range(1, len(table) + 1)):
+                        raise ValueError("Incomplete/nonsequential full-atom Mulliken table")
+                    record["labels"] = [row[0] for row in table]
+                    record["charges"] = [row[1] for row in table]
+                    record["spins"] = [row[2] for row in table]
+                    record["population_kind"] = active
+                    active = None
+                elif "with hydrogens" in line or "Mulliken" in line:
+                    active = None
+            if "Normal termination of Gaussian" in line:
+                record["normal"] = True
+            if "Error termination" in line:
+                record["normal"] = False
+    if not record["normal"] or record["energy"] is None or not record["labels"]:
+        raise ValueError("No normally terminated final SCF with complete Mulliken table")
+    if record["population_kind"] == "charges_only":
+        if not record["method"].startswith("R") or record["method"].startswith("RO"):
+            raise ValueError("Missing explicit spin table for non-restricted SCF")
+        if record["multiplicity"] != 1:
+            raise ValueError("Restricted-zero inference requires a singlet")
+        record["spins"] = [0.0] * len(record["labels"])
+        record["population_kind"] = "restricted_zero_by_construction"
+    return record
+
+
+def get_gaussian_spin_output(state):
+    """Select a successful registered frequency job matching the stored modes."""
+    candidates = [c for c in state.computations if c.type == "freq" and os.path.isfile(c.out_path)]
+    candidates.sort(key=lambda c: int(re.search(r"_r(\d+)$", c.name)[1]), reverse=True)
+    problems = []
+    for comp in candidates:
+        try:
+            record = read_gaussian_spin_populations(comp.out_path)
+            if record["labels"] != list(state.labels):
+                raise ValueError("Gaussian/state atom order mismatch")
+            frequencies = record["frequencies"]
+            stored = [v.freq_cm for v in state.VNMs]
+            if len(frequencies) == 2 * len(stored) and frequencies[:len(stored)] == frequencies[len(stored):]:
+                frequencies = frequencies[:len(stored)]
+            if len(frequencies) != len(stored) or not np.allclose(frequencies, stored, atol=1e-6, rtol=0):
+                raise ValueError("Gaussian/stored frequency mismatch")
+            record["frequencies"] = frequencies
+            return comp, record
+        except (ValueError, OSError) as error:
+            problems.append(comp.name + ": " + str(error))
+    raise ValueError("No matching frequency output: " + "; ".join(problems))
+
+
+def get_atomic_spin_populations(state, multiplicity=None):
+    """Return full-atom Mulliken spin populations from the selected frequency job."""
+    _, data = get_gaussian_spin_output(state)
+    if multiplicity is not None and data['multiplicity'] != multiplicity:
+        raise ValueError(f"Expected multiplicity {multiplicity}, found {data['multiplicity']}")
+    populations = np.asarray(data['spins'], dtype=float)
+    if not np.all(np.isfinite(populations)):
+        raise ValueError('Non-finite atomic spin populations')
+    if not np.isclose(populations.sum(), data['multiplicity'] - 1, atol=0.001, rtol=0):
+        raise ValueError('Atomic spin populations do not sum to the expected molecular spin')
+    return populations
+
+
+#################################
 #### Vibrational Analysis #######
 #################################
+def vnm_mapping_matches_states(mapping, hs_state, ls_state):
+    """Reject cached mappings whose geometries, frequencies or mode format changed."""
+    try:
+        alignment = mapping['alignment']
+        atom_mapping = np.asarray(alignment['atom_mapping'], dtype=int)
+        hs_coords = np.asarray(hs_state.coord, dtype=float)
+        ls_coords = np.asarray(ls_state.coord, dtype=float)[atom_mapping]
+        aligned_ls = (ls_coords - ls_coords.mean(axis=0)) @ np.asarray(alignment['rotation']).T
+        aligned_ls += hs_coords.mean(axis=0)
+        if list(alignment['labelsA']) != list(hs_state.labels):
+            return False
+        if list(alignment['labelsB']) != [ls_state.labels[i] for i in atom_mapping]:
+            return False
+        if not np.allclose(alignment['coordsA'], hs_coords, atol=1e-6, rtol=0):
+            return False
+        if not np.allclose(alignment['coordsB'], aligned_ls, atol=1e-6, rtol=0):
+            return False
+        for key, mode_key, state in [('vnmsA_ordered', 'modeA', hs_state),
+                                     ('vnmsB_ordered', 'modeB', ls_state)]:
+            modes = mapping[key]
+            if len(modes) != len(state.VNMs) or len(mapping['mappings']) != len(modes):
+                return False
+            if not all(getattr(mode, 'has_mode', False) and hasattr(mode, 'is_mass_weighted') for mode in modes):
+                return False
+            expected = [state.VNMs[pair[mode_key]].freq_cm for pair in mapping['mappings']]
+            if not np.allclose([mode.freq_cm for mode in modes], expected, atol=1e-8, rtol=0):
+                return False
+        return True
+    except (KeyError, AttributeError, IndexError, TypeError, ValueError):
+        return False
+
+
 def assess_vnm_mapping(mappings: list) -> dict:
     """Summarize the quality of a complete VNM mapping."""
     if len(mappings) == 0:
@@ -1655,6 +1800,202 @@ def collect_ligands_data(systems, descriptor_type: int=2, alpha=0.25, radius=2, 
 
     return records, failures
 
+def draw_ligand_family_core(record, output_path):
+    """Draw a representative core, retaining the original H atoms and cut-bond sites."""
+    from PIL import Image, ImageChops
+    from rdkit.Chem import rdCoordGen, rdDepictor
+    from rdkit.Chem.Draw import rdMolDraw2D
+
+    core = Chem.RWMol(record['core_mol'])
+    core_indices = [int(index) for index in record['core_atoms']]
+    index_map = {old: new for new, old in enumerate(core_indices)}
+    for bond in record['lig_mol'].GetBonds():
+        begin, end = bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()
+        if (begin in index_map) == (end in index_map):
+            continue
+        retained = begin if begin in index_map else end
+        residue = Chem.Atom(0)
+        residue.SetNoImplicit(True)
+        residue.SetProp('atomLabel', 'R')
+        core.AddBond(index_map[retained], core.AddAtom(residue), bond.GetBondType())
+
+    drawing = Chem.RemoveHs(core.GetMol(), sanitize=False)
+    drawing.UpdatePropertyCache(strict=False)
+    Chem.GetSymmSSSR(drawing)
+    for atom in drawing.GetAtoms():
+        if atom.HasProp('_MetalDonor') and atom.GetBoolProp('_MetalDonor'):
+            atom.SetProp('atomNote', '*')
+
+    if drawing.GetNumHeavyAtoms() > 60:
+        rdDepictor.Compute2DCoords(drawing, forceRDKit=True, useRingTemplates=True)
+    else:
+        rdCoordGen.AddCoords(drawing)
+    try:
+        drawing = rdMolDraw2D.PrepareMolForDrawing(drawing, addChiralHs=False)
+    except ValueError:
+        drawing = rdMolDraw2D.PrepareMolForDrawing(drawing, kekulize=False, addChiralHs=False)
+
+    # Orient long fragments horizontally, then leave space for their R labels.
+    fragments = Chem.GetMolFrags(drawing)
+    conformer = drawing.GetConformer()
+    cursor = 0.0
+    for fragment in fragments:
+        positions = np.array([[conformer.GetAtomPosition(index).x,
+                               conformer.GetAtomPosition(index).y] for index in fragment])
+        positions -= positions.mean(axis=0)
+        if len(fragment) > 1:
+            _, axes = np.linalg.eigh(positions.T @ positions)
+            angle = -np.arctan2(axes[1, -1], axes[0, -1])
+            rotation = np.array([[np.cos(angle), -np.sin(angle)],
+                                 [np.sin(angle), np.cos(angle)]])
+            positions = positions @ rotation.T
+        left, right = positions[:, 0].min(), positions[:, 0].max()
+        positions[:, 0] += cursor - left
+        for index, position in zip(fragment, positions):
+            conformer.SetAtomPosition(index, (position[0], position[1], 0.0))
+        cursor += right - left + 3.0
+
+    # Larger macrocycles need more vertical space; the table keeps their aspect ratio.
+    height = 620 if drawing.GetNumHeavyAtoms() > 35 else 400
+    drawer = rdMolDraw2D.MolDraw2DCairo(1200, height)
+    options = drawer.drawOptions()
+    options.useBWAtomPalette()
+    options.fixedFontSize = 46
+    options.fixedBondLength = 70
+    options.bondLineWidth = 3
+    options.padding = 0.05
+    options.annotationFontScale = 0.65
+    options.setAtomNoteColour((0.80, 0.12, 0.12))
+    options.prepareMolsBeforeDrawing = False
+    drawer.DrawMolecule(drawing)
+    drawer.FinishDrawing()
+    drawer.WriteDrawingText(output_path)
+    image = Image.open(output_path).convert('RGB')
+    bounds = ImageChops.difference(image, Image.new('RGB', image.size, 'white')).getbbox()
+    if bounds is None:
+        raise ValueError(f'Empty core drawing for {record["id"]}')
+    # Vertical cropping removes empty row space without changing the atom-label scale.
+    image.crop((0, max(0, bounds[1] - 24), image.width,
+                min(image.height, bounds[3] + 24))).save(output_path)
+
+
+def write_ligand_family_core_catalogue(descriptor_records, map_data, catalogue_path,
+                                     core_figures_path, table_path):
+    """Refresh grid positions and drawings while preserving curated names and aliases."""
+    annotations = read_csv(catalogue_path)
+    names = {(int(row['denticity']), row['core_label']): row for row in annotations}
+    if len(names) != len(annotations):
+        raise ValueError('The family catalogue contains duplicate denticity/core-label keys')
+    records = {record['id']: record for record in descriptor_records}
+    os.makedirs(core_figures_path, exist_ok=True)
+    os.makedirs(os.path.dirname(table_path), exist_ok=True)
+    catalogue = []
+
+    for denticity in sorted(map_data):
+        families = {}
+        for row in map_data[denticity]:
+            families.setdefault(row['family_id'], []).append(row)
+        ordered = sorted(families.values(), key=lambda rows: (
+            int(rows[0]['grid_row']), int(rows[0]['grid_column'])
+        ))
+        for members in ordered:
+            first = members[0]
+            key = (int(denticity), first['Core-ring family'])
+            if key not in names or not names[key]['ligand_name'].strip():
+                raise ValueError(f'Add a curated ligand name to {catalogue_path} for {key}')
+            metadata = dict(names[key])
+            member_ids = sorted(row['Refcode'] for row in members)
+            representative = metadata['representative_refcode']
+            if representative not in member_ids:
+                representative = min(member_ids, key=lambda ref: (
+                    records[ref]['lig_mol'].GetNumHeavyAtoms(), ref
+                ))
+                metadata['cif_chemical_name'] = ''
+            record = records[representative]
+            if core_family_label(record['core_mol']) != key[1]:
+                raise ValueError(f'Core label does not match the map for {representative}')
+            donors = [atom for atom in record['core_mol'].GetAtoms()
+                      if atom.HasProp('_MetalDonor') and atom.GetBoolProp('_MetalDonor')]
+            if len(donors) != int(denticity):
+                raise ValueError(f'Expected {denticity} donor atoms for {representative}')
+            grid_row, grid_column = int(first['grid_row']), int(first['grid_column'])
+            metadata.update(
+                denticity=int(denticity), family_id=first['family_id'],
+                grid_row=grid_row, grid_column=grid_column,
+                representative_refcode=representative, member_refcodes=';'.join(member_ids),
+            )
+            filename = f'core_d{denticity}_r{grid_row}_c{grid_column}.png'
+            draw_ligand_family_core(record, os.path.join(core_figures_path, filename))
+            catalogue.append(metadata)
+
+    write_csv_rows(catalogue_path, catalogue, list(annotations[0]))
+    write_ligand_family_core_table(catalogue, table_path)
+    return catalogue
+
+
+def write_ligand_family_core_table(catalogue, table_path):
+    """Lay out two family blocks per row without shrinking the core drawings."""
+
+    def tex_text(value):
+        replacements = {'\\': r'\textbackslash{}', '&': r'\&', '%': r'\%',
+                        '$': r'\$', '#': r'\#', '_': r'\_', '{': r'\{', '}': r'\}',
+                        '~': r'\textasciitilde{}', '^': r'\textasciicircum{}'}
+        return ''.join(replacements.get(character, character) for character in str(value))
+
+    def family_block(row):
+        name = tex_text(row['ligand_name']).replace(')', r')\allowbreak{}')
+        short_name = row['short_name'].strip()
+        if short_name and short_name.lower() not in row['ligand_name'].lower():
+            name += ' (' + tex_text(short_name) + ')'
+        filename = (f"core_d{row['denticity']}_r{row['grid_row']}"
+                    f"_c{row['grid_column']}.png")
+        return (
+            r'\begin{minipage}[t]{\linewidth}\vspace{0pt}\raggedright '
+            + r'\textbf{$d=' + str(row['denticity']) + r'$, '
+            + tex_text(row['family_id']) + '} ' + name
+            + r'\par\vspace{2pt}\centering '
+            + r'\includegraphics[width=6.8cm]{figures/Ligand_Family_Cores/'
+            + filename + r'}\par\end{minipage}'
+        )
+
+    lines = [
+        r'\begingroup', r'\small', r'\setlength{\parskip}{0pt}',
+        r'\renewcommand{\arraystretch}{1.0}',
+        r'\begin{longtable}{@{}p{0.48\textwidth}'
+        r'@{\hspace{0.04\textwidth}}p{0.48\textwidth}@{}}',
+        r'\caption{Coordination-core legend for all ' + str(len(catalogue)) + r' homoleptic ligand families. '
+        r'$d$ is ligand denticity and F(row,column) identifies a position in its '
+        r'denticity-specific grid map. Names describe coordination motifs, not '
+        r'the complete substituted ligands or necessarily a single constitutional '
+        r'isomer. Each drawing is the representative core extracted with the '
+        r'manuscript definition; disconnected fragments indicate omitted linking '
+        r'groups. R marks a cut bond to an omitted atom or group, and red asterisks '
+        r'identify the coordinating N atoms. The CSV catalogue records the '
+        r'representative refcodes, original CIF compound names and searchable '
+        r'aliases.}\label{tab:ligand-family-cores}\\',
+        r'\toprule', r'\endfirsthead',
+        r'\multicolumn{2}{l}{\tablename~\thetable{} (continued)}\\',
+        r'\toprule', r'\endhead', r'\midrule',
+        r'\multicolumn{2}{r}{Continued on next page}\\', r'\endfoot',
+        r'\bottomrule', r'\endlastfoot',
+    ]
+    denticities = sorted({int(row['denticity']) for row in catalogue})
+    for denticity in denticities:
+        if denticity != denticities[0]:
+            lines.append(r'\midrule')
+        families = sorted(
+            (row for row in catalogue if int(row['denticity']) == denticity),
+            key=lambda row: (int(row['grid_row']), int(row['grid_column'])),
+        )
+        for index in range(0, len(families), 2):
+            left = family_block(families[index])
+            right = family_block(families[index + 1]) if index + 1 < len(families) else ''
+            lines.append(left + ' & ' + right + r' \\[2pt]')
+    lines.extend([r'\end{longtable}', r'\endgroup'])
+    with open(table_path, 'w') as handle:
+        handle.write('\n'.join(lines) + '\n')
+
+
 def display_svg_mol(mol, legend=None):
     svg = Draw.MolsToGridImage([mol], molsPerRow=1, subImgSize=(520, 360), legends=[legend], useSVG=True)
     display(SVG(svg.data if hasattr(svg, 'data') else str(svg)))
@@ -2637,8 +2978,8 @@ def write_static_png(
         ax.set_xticklabels([str(idx) for idx, _ in col_positions], fontsize=10)
         ax.set_yticks([pos for _, pos in row_positions])
         ax.set_yticklabels([str(idx) for idx, _ in row_positions], fontsize=10)
-        ax.set_xlabel('Column', fontsize=11)
-        ax.set_ylabel('Row', fontsize=11)
+        ax.set_xlabel('Grid column', fontsize=11)
+        ax.set_ylabel('Grid row', fontsize=11)
         ax.tick_params(axis='both', length=3.5, width=0.9, direction='out')
     else:
         ax.set_xticks([])
@@ -3149,3 +3490,178 @@ def as_float(value):
 def get_last_author(authors):
     author_parts = [part.strip() for part in str(authors).split(';') if part.strip()]
     return author_parts[-1] if author_parts else 'unknown'
+
+
+###########################################
+#### Solution Transition Temperatures ####
+###########################################
+def compare_solution_transition_temperatures(thermo_path, literature_path):
+    """Join curated molecular matches, preserving provenance and non-crossings.
+
+    Literature matching is curated, not inferred from a shared family or formula.
+    Alternative solvent observations remain visible but use_in_summary selects
+    one reference condition per molecule, independently of the prediction error.
+    """
+    thermodynamics = {}
+    for row in read_csv(thermo_path):
+        refcode = row['refcode'].strip().upper()
+        if refcode in thermodynamics:
+            raise ValueError(f'Duplicate thermodynamic refcode: {refcode}')
+        thermodynamics[refcode] = row
+
+    rows = []
+    conditions = set()
+    for literature in read_csv(literature_path):
+        row = dict(literature)
+        refcode = row['refcode'].strip().upper()
+        if refcode not in thermodynamics:
+            raise ValueError(f'No retained ATLAS thermodynamics for {refcode}')
+        condition = (refcode, row['solvent'], row['source_doi'])
+        if condition in conditions:
+            raise ValueError(f'Duplicate literature observation: {condition}')
+        conditions.add(condition)
+        temperature = float(row['T12_solution[K]'])
+        if not math.isfinite(temperature) or temperature <= 0:
+            raise ValueError(f'Invalid literature temperature for {refcode}')
+
+        calculated = as_float(thermodynamics[refcode]['T12[K]'])
+        finite = calculated is not None and math.isfinite(calculated) and calculated > 0
+        row['refcode'] = refcode
+        row['T12_solution[K]'] = temperature
+        row['use_in_summary'] = str(row['use_in_summary']).lower() == 'true'
+        row['T12_ATLAS[K]'] = calculated if finite else None
+        row['finite_ATLAS_crossing'] = finite
+        row['ATLAS_minus_solution[K]'] = calculated - temperature if finite else None
+        row['absolute_error[K]'] = abs(calculated - temperature) if finite else None
+        rows.append(row)
+    return rows
+
+
+def summarize_solution_transition_comparison(rows):
+    """Report coverage and conditional errors without statistical exclusions.
+
+    Reported fits are not assumed to be resolved within the measured range:
+    their range-verification field and the source audit must also be consulted.
+    Hammett estimates are never included in the experimental summaries.
+    """
+    selected = [row for row in rows if row['use_in_summary']]
+    refcodes = [row['refcode'] for row in selected]
+    if len(refcodes) != len(set(refcodes)):
+        raise ValueError('Select only one reference solvent condition per molecule')
+
+    fit_types = {
+        'experimental_fit', 'experimental_fit_range_unverified',
+        'extrapolated_fit', 'extrapolation_inferred', 'weak_fit',
+    }
+    subsets = [
+        ('source_reported_range_resolved_fits', {'experimental_fit'}),
+        ('all_experimental_estimates', fit_types | {'experimental_ratio'}),
+        ('experimental_curve_fits', fit_types),
+        ('reported_fits_not_flagged_extrapolated_or_weak',
+         {'experimental_fit', 'experimental_fit_range_unverified'}),
+        ('experimental_enthalpy_entropy_ratios', {'experimental_ratio'}),
+        ('hammett_estimates_not_independent_validation', {'hammett_estimate'}),
+        ('all_matched_reference_values', fit_types | {'experimental_ratio', 'hammett_estimate'}),
+    ]
+    summary = []
+    for label, value_types in subsets:
+        subset = [row for row in selected if row['value_type'] in value_types]
+        errors = [row['ATLAS_minus_solution[K]'] for row in subset if row['finite_ATLAS_crossing']]
+        absolute_errors = np.abs(errors)
+        summary.append({
+            'subset': label,
+            'N_matched': len(subset),
+            'N_finite_ATLAS': len(errors),
+            'crossing_coverage[%]': 100 * len(errors) / len(subset) if subset else None,
+            'MAE[K]': float(np.mean(absolute_errors)) if errors else None,
+            'mean_signed_error[K]': float(np.mean(errors)) if errors else None,
+            'median_absolute_error[K]': float(np.median(absolute_errors)) if errors else None,
+            'maximum_absolute_error[K]': float(np.max(absolute_errors)) if errors else None,
+        })
+    return summary
+
+
+def write_solution_transition_comparison_table(rows, output_path):
+    """Write the source-labelled ESI table, including alternative conditions."""
+    replacements = {
+        '&': r'\&', '%': r'\%', '$': r'\$', '#': r'\#', '_': r'\_',
+        '{': r'\{', '}': r'\}', '\\': r'\textbackslash{}',
+    }
+
+    def tex_text(value):
+        text = ''.join(replacements.get(character, character) for character in str(value))
+        return text.replace('-', r'-\allowbreak{}')
+
+    def ligand_label(value):
+        text = tex_text(value)
+        for formula, formatted in {
+            'C6H4': r'C$_6$H$_4$', 'CH2': r'CH$_2$',
+            'NO2': r'NO$_2$', 'CO2': r'CO$_2$', 'SiPr': r'S$^{i}$Pr',
+        }.items():
+            text = text.replace(formula, formatted)
+        return text
+
+    solvent_labels = {
+        'acetone-d6': r'acetone-$d_6$', 'CD3NO2': r'CD$_3$NO$_2$',
+        'CD3CN': r'CD$_3$CN', 'CH3CN/H2O': r'MeCN/H$_2$O',
+        'D2O': r'D$_2$O', 'nitromethane': r'MeNO$_2$', '': '--',
+    }
+    type_labels = {
+        'experimental_fit': 'F', 'experimental_fit_range_unverified': 'R',
+        'extrapolated_fit': 'E', 'extrapolation_inferred': 'E*',
+        'weak_fit': 'W', 'experimental_ratio': 'D', 'hammett_estimate': 'H',
+    }
+    source_labels = {
+        '10.1002/anie.201600165': 'A',
+        '10.1021/acs.inorgchem.9b00843': 'B',
+        '10.1021/acs.inorgchem.5b02371': 'C',
+    }
+    lines = [
+        r'\clearpage', r'\begingroup', r'\footnotesize', r'\setlength{\tabcolsep}{3pt}',
+        r'\renewcommand{\arraystretch}{1.12}',
+        r'\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{3.4cm}p{1.8cm}rrrcl@{}}',
+        r'\caption{Solution-phase comparison for molecules present in the ATLAS. '
+        r'Parentheses give reported errors, not necessarily standard deviations. '
+        r'An asterisk on a refcode marks an alternative solvent omitted from summaries. '
+        r'A solvent dash means unverified. '
+        r'Temperatures and signed errors ($T_{1/2}^{\mathrm{ATLAS}}-T_{1/2}^{\mathrm{solution}}$) '
+        r'are in K.}'
+        r'\label{tab:solution-t12-comparison}\\',
+        r'\toprule',
+        r'Refcode & Ligand & Solvent & Solution & ATLAS & Error & Type & Source \\',
+        r'\midrule', r'\endfirsthead',
+        r'\multicolumn{8}{l}{\tablename~\thetable{} (continued)}\\',
+        r'\toprule',
+        r'Refcode & Ligand & Solvent & Solution & ATLAS & Error & Type & Source \\',
+        r'\midrule', r'\endhead', r'\midrule',
+        r'\multicolumn{8}{r}{Continued on next page}\\', r'\endfoot',
+        r'\bottomrule', r'\endlastfoot',
+    ]
+    for row in sorted(rows, key=lambda item: (item['refcode'], not item['use_in_summary'])):
+        refcode = row['refcode'] + ('' if row['use_in_summary'] else r'$^{*}$')
+        reported = f"{row['T12_solution[K]']:g}"
+        if row['reported_uncertainty[K]']:
+            reported += f"({float(row['reported_uncertainty[K]']):g})"
+        calculated = f"{row['T12_ATLAS[K]']:g}" if row['finite_ATLAS_crossing'] else r'\texttt{None}'
+        error = f"{row['ATLAS_minus_solution[K]']:+.0f}" if row['finite_ATLAS_crossing'] else '--'
+        lines.append(' & '.join([
+            refcode, ligand_label(row['ligand_identity']),
+            solvent_labels.get(row['solvent'], tex_text(row['solvent'])), reported,
+            calculated, error, type_labels[row['value_type']],
+            source_labels[row['source_doi']],
+        ]) + r' \\')
+    lines.extend([
+        r'\end{longtable}',
+        r'\noindent\begin{minipage}{\linewidth}',
+        r'\textit{Types:} F, resolved fit (source A SI Table S1 criterion); '
+        r'R, fit with unverified measurement range; '
+        r'E, extrapolated fit; E*, extrapolation inferred from the solvent and midpoint '
+        r'(unverified primary curve); W, weak fit; '
+        r'D, rounded experimental $\Delta H/\Delta S$ ratio; H, Hammett estimate.\par\smallskip',
+        r'\textit{Sources:} A, Kershaw Cook et al., SI Table S1;\supercite{kershawcook2016} '
+        r'B, Halcrow et al., Table 1;\supercite{halcrow2019solution} '
+        r'C, Kepp, Table 1.\supercite{kepp2016solution}',
+        r'\end{minipage}', r'\endgroup',
+    ])
+    with open(output_path, 'w') as handle:
+        handle.write('\n'.join(lines) + '\n')
