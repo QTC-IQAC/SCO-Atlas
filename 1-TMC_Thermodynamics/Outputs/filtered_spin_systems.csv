@@ -1,0 +1,8 @@
+id,path,HS_minimum_state,LS_minimum_state,HS_Fe_spin,HS_nonFe_net_spin,LS_Fe_spin,LS_max_abs_atom_spin,spin_check,reason
+CUSWUK,2-Systems/CUSWUK/CUSWUK.npy,b3lyp_opt,b3lyp_opt,2.850393,1.1496080000000002,-0.0,0.0,excluded,HS Fe spin population 2.850393 is below 3.0
+GUJFOH,2-Systems/GUJFOH/GUJFOH.npy,b3lyp_opt,b3lyp_opt,2.934657,1.0653430000000008,-0.0,0.0,excluded,HS Fe spin population 2.934657 is below 3.0
+JAPTIG,2-Systems/JAPTIG/JAPTIG.npy,b3lyp_opt,b3lyp_opt,2.932015,1.0679830000000003,0.0,0.0,excluded,HS Fe spin population 2.932015 is below 3.0
+NALPOF,2-Systems/NALPOF/NALPOF.npy,b3lyp_opt,b3lyp_opt,2.804489,1.1955059999999995,-0.0,0.0,excluded,HS Fe spin population 2.804489 is below 3.0
+NITQAJ,2-Systems/NITQAJ/NITQAJ.npy,b3lyp_opt,b3lyp_opt,2.802621,1.197378,-0.0,0.0,excluded,HS Fe spin population 2.802621 is below 3.0
+OBAMOV,2-Systems/OBAMOV/OBAMOV.npy,corr_opt,b3lyp_opt,2.13595,1.864048,-0.0,0.0,excluded,HS Fe spin population 2.135950 is below 3.0
+XUKDIS,2-Systems/XUKDIS/XUKDIS.npy,b3lyp_opt,b3lyp_opt,2.064233,1.9357650000000004,-0.0,0.0,excluded,HS Fe spin population 2.064233 is below 3.0

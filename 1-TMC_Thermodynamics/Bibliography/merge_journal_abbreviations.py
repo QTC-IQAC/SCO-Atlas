@@ -1,10 +1,10 @@
 import csv
+import os
 import re
-from pathlib import Path
 
 
-HERE = Path(__file__).resolve().parent
-OUTPUT = HERE / "journal_abbreviations_chemistry_merged.csv"
+INPUTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Inputs")
+OUTPUT = os.path.join(INPUTS, "journal_abbreviations_chemistry_merged.csv")
 
 
 INPUT_FILES = {
@@ -207,8 +207,8 @@ def keep_row(full_name, abbreviation, source):
 
 def read_rows():
     for filename, source in INPUT_FILES.items():
-        path = HERE / filename
-        with path.open(newline="", encoding="utf-8-sig") as handle:
+        path = os.path.join(INPUTS, filename)
+        with open(path, newline="", encoding="utf-8-sig") as handle:
             for row in csv.reader(handle):
                 if len(row) < 2:
                     continue
@@ -244,7 +244,7 @@ def main():
     for row in rows:
         row.pop("sources", None)
     fieldnames = ["full_journal", "abbreviation"]
-    with OUTPUT.open("w", newline="", encoding="utf-8") as handle:
+    with open(OUTPUT, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)

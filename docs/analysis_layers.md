@@ -12,8 +12,10 @@ SCOPE **1.0.3** (`scope-qc`) and SCO add-on **1.0.1** (`scope-sco`). See its
 SCO-Atlas/
 └── 1-TMC_Thermodynamics/
     ├── Bibliography/
+    ├── Inputs/
     ├── Notebooks/
     ├── Outputs/
+    │   └── Tables/
     └── Figures/
         └── HTML/
 ```
@@ -26,4 +28,7 @@ be introduced later if two or more layers genuinely require it.
 Static figures are reproducible notebook products and remain untracked. HTML
 maps and their associated CSV tables are versioned under each layer's
 `Figures/HTML/` directory because they are direct interactive research outputs.
-LaTeX result tables are versioned under `Figures/Tables/`.
+Curated references are versioned under `Inputs/`; generated CSV results and
+LaTeX tables belong in `Outputs/` and `Outputs/Tables/`. Notebook 0's electronic
+characterization tables and report are part of the production workflow.
+Revision-only reports are kept locally outside this layer and are not tracked.

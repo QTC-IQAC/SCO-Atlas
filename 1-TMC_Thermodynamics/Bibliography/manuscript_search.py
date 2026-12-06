@@ -1,11 +1,11 @@
 import csv
 import json
+import os
 import urllib.parse
 import urllib.request
-from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-JOURNAL_ABBREVIATIONS_PATH = HERE / "journal_abbreviations_chemistry_merged.csv"
+INPUTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Inputs")
+JOURNAL_ABBREVIATIONS_PATH = os.path.join(INPUTS, "journal_abbreviations_chemistry_merged.csv")
 
 def clean_text(value, debug: int = 0):
     bad_values = [None, "", "-", "None", "nan", "NaN"]
@@ -27,14 +27,13 @@ def normalize_text(value, debug: int = 0):
 
 
 def load_journal_abbreviations(path=JOURNAL_ABBREVIATIONS_PATH, debug: int = 0):
-    path = Path(path)
-    if not path.exists():
+    if not os.path.isfile(path):
         if debug:
             print(f"load_journal_abbreviations: file not found: {path}")
         return {}
 
     abbreviations = {}
-    with path.open(newline="", encoding="utf-8") as handle:
+    with open(path, newline="", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
             full = clean_text(row.get("full_journal"))
             abbr = clean_text(row.get("abbreviation"))

@@ -8,8 +8,6 @@ Database_95SCO_Kulik/*
 
 # Figures Tables and other data
 /*/Figures/*
-!/*/Figures/Tables/
-!/*/Figures/Tables/*.tex
 !/*/Figures/HTML/
 !/*/Figures/HTML/*.html
 !/*/Figures/HTML/*.csv
@@ -32,3 +30,10 @@ X-*.ipynb
 
 # Legacy local analysis material; published studies live at the repo root.
 /Analysis/
+
+# Revision-only reports belong in ignored Notes/, not in production Outputs/.
+/*/Outputs/corrected_minima_*.csv
+/*/Outputs/*_preliminary.csv
+/*/Outputs/manuscript_refcode_reference_audit.csv
+/*/Outputs/electronic_state_flagged_ligands.csv
+/*/Bibliography/*_match_audit.csv

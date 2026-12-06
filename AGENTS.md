@@ -30,7 +30,9 @@
 - Current analysis layer: `1-TMC_Thermodynamics/`.
 - Analysis notebooks: `1-TMC_Thermodynamics/Notebooks/`.
 - Layer-specific notebook helpers: `1-TMC_Thermodynamics/Notebooks/local_functions.py`.
+- Curated references and annotations: `1-TMC_Thermodynamics/Inputs/`.
 - Derived tables and CSV files: `1-TMC_Thermodynamics/Outputs/`.
+- Generated LaTeX tables: `1-TMC_Thermodynamics/Outputs/Tables/`.
 - Bibliographic tools and journal data: `1-TMC_Thermodynamics/Bibliography/`.
 - Local figures: `1-TMC_Thermodynamics/Figures/`.
 - Versioned interactive maps: `1-TMC_Thermodynamics/Figures/HTML/`.
@@ -105,6 +107,11 @@ The data-store release and branch-compression instructions live in
 - Preserve six-letter refcodes in analysis tables while retaining physical file
   paths containing derived suffixes such as `01` or `02`.
 - Treat serialized SCOPE objects as trusted-data-only files.
+- Keep curated inputs separate from regenerated outputs. Notebook 0 performs
+  state- and ligand-resolved spin characterization as part of system selection;
+  its reproducible population tables and summary are production outputs.
+  Revision-only audits and preliminary comparisons belong in ignored
+  `Notes/Revision_Reports/`, not in the published analysis.
 
 ## Manuscript
 
@@ -114,6 +121,8 @@ The data-store release and branch-compression instructions live in
   `Reviewer_Comments.tex` and rebuild its PDF only when requested by the user.
 - Figures are read through `Manuscript/figures`, a link to
   `1-TMC_Thermodynamics/Figures/`.
+- Tables are read through `Manuscript/tables`, a link to
+  `1-TMC_Thermodynamics/Outputs/Tables/`.
 - Do not edit prose unless requested. When discussing manuscript changes, propose
   LaTeX text in chat unless the user explicitly asks for direct modification.
 - Keep gas-phase molecular results distinct from experimental crystal or

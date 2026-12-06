@@ -5,6 +5,7 @@ import os
 import re
 import xml.etree.ElementTree as ET
 from collections import Counter, deque
+from datetime import date
 from html import escape
 from pathlib import Path
 
@@ -336,6 +337,173 @@ def get_atomic_spin_populations(state, multiplicity=None):
     if not np.isclose(populations.sum(), data['multiplicity'] - 1, atol=0.001, rtol=0):
         raise ValueError('Atomic spin populations do not sum to the expected molecular spin')
     return populations
+
+
+####################
+def get_spin_population_audit(state, spin, refcode, system_path, min_HS_Fe_spin=3.0, max_LS_atom_spin=0.1):
+    """Characterize the selected frequency output without modifying its State."""
+    base = dict(refcode=refcode, category="", system_path=system_path)
+    comp, data = get_gaussian_spin_output(state)
+    expected = 5 if spin == "HS" else 1
+    if data["multiplicity"] != expected:
+        raise ValueError("Unexpected multiplicity " + str(data["multiplicity"]))
+    fe = [i for i, label in enumerate(data["labels"]) if label == "Fe"]
+    if len(fe) != 1:
+        raise ValueError("Expected exactly one Fe atom")
+    spins = np.asarray(data["spins"], dtype=float)
+    if not np.all(np.isfinite(spins)):
+        raise ValueError("Non-finite atomic spin populations")
+    if not np.isclose(spins.sum(), expected - 1, atol=0.001, rtol=0):
+        raise ValueError("Atomic spin populations do not sum to the expected molecular spin")
+    nonmetal = [i for i in range(len(spins)) if i not in fe]
+    fe_spin = float(spins[fe[0]])
+    total = float(spins.sum())
+    flags = []
+    if abs(sum(data["charges"]) - data["charge"]) > 0.001:
+        flags.append("total_charge_mismatch")
+    if spin == "HS" and fe_spin < min_HS_Fe_spin:
+        flags.append(f"HS_Fe_spin_below_{min_HS_Fe_spin:g}")
+    if spin == "LS" and max(abs(spins)) > max_LS_atom_spin:
+        flags.append(f"LS_local_spin_above_{max_LS_atom_spin:g}")
+    if data["s2_before"] is not None and data["s2_before"] - (6 if spin == "HS" else 0) > 0.5:
+        flags.append("S2_excess_above_0.5")
+    max_atom = max(nonmetal, key=lambda i: abs(spins[i]))
+    energy = getattr(state.results.get("energy"), "value", None)
+    row = dict(base, spin_state=spin, minimum_state=state.name, status="ok",
+               computation=comp.name, gaussian_log=comp.out_path,
+               method=data["method"], input_charge=data["charge"],
+               input_multiplicity=data["multiplicity"], num_atoms=len(spins),
+               population_kind=data["population_kind"], Fe_atom_index_1based=fe[0] + 1,
+               Fe_spin=fe_spin, nonFe_net_spin=float(spins[nonmetal].sum()),
+               nonFe_absolute_spin_sum=float(abs(spins[nonmetal]).sum()),
+               total_spin=total, total_Mulliken_charge=sum(data["charges"]),
+               max_abs_nonFe_atom_spin=float(abs(spins[max_atom])),
+               max_nonFe_atom_index_1based=max_atom + 1,
+               max_nonFe_atom_element=data["labels"][max_atom],
+               max_nonFe_atom_signed_spin=float(spins[max_atom]),
+               S2_before=data["s2_before"], S2_after=data["s2_after"],
+               frequency_SCF_energy_Eh=data["energy"], stored_energy_Eh=energy,
+               frequency_minus_stored_energy_Eh=(data["energy"] - energy) if energy is not None else None,
+               num_negative_frequencies=sum(f < 0 for f in data["frequencies"]),
+               flags="; ".join(flags), ligand_partition_status="", error="")
+    ligand_rows = []
+    try:
+        if len(state.molecules) != 1 or list(state.molecules[0].labels) != data["labels"]:
+            raise ValueError("Molecule/state atom order or count mismatch")
+        mol = state.molecules[0]
+        groups = [list(lig.get_parent_indices("molecule")) for lig in mol.ligands]
+        flattened = [i for indices in groups for i in indices]
+        if sorted(flattened) != nonmetal:
+            raise ValueError("Stored ligands do not partition all non-Fe atoms exactly once")
+        for index, (lig, indices) in enumerate(zip(mol.ligands, groups), 1):
+            ligand_rows.append(dict(base, spin_state=spin, minimum_state=state.name,
+                ligand_index=index, formula=lig.formula, num_atoms=len(indices),
+                net_spin=float(spins[indices].sum()),
+                absolute_spin_sum=float(abs(spins[indices]).sum()),
+                max_abs_atom_spin=float(max(abs(spins[indices]))), gaussian_log=comp.out_path))
+        row["ligand_partition_status"] = "verified"
+        row["max_abs_ligand_net_spin"] = max(abs(r["net_spin"]) for r in ligand_rows)
+    except (AttributeError, ValueError, IndexError) as error:
+        row["ligand_partition_status"] = str(error)
+    return row, ligand_rows
+
+####################
+def write_spin_population_report(path, rows, ligand_rows, min_HS_Fe_spin=3.0, max_LS_atom_spin=0.1):
+    """Summarize electronic-state characterization and selection provenance."""
+    lines = ["# Gaussian Spin-Population Characterization", "", "Date: " + date.today().isoformat(), "",
+        "Spin populations from the frequency outputs of the selected HS and LS minima. "
+        "Notebook 0 uses these same populations for its spin filter, then labels each record "
+        "with the final structural/spin/uniqueness selection. The characterization step does "
+        "not save SCOPE Systems or change quantum-chemical files.", "",
+        "## Coverage", "", "| Set | States audited | Successful | Errors |",
+        "|---|---:|---:|---:|"]
+    for category in ("analysed_unique", "nonunique", "structure_excluded", "spin_excluded"):
+        selected = [r for r in rows if r["category"] == category]
+        lines.append(f"| {category} | {len(selected)} | {sum(r['status'] == 'ok' for r in selected)} | {sum(r['status'] != 'ok' for r in selected)} |")
+    retained_hs = [r for r in rows if r["category"] == "analysed_unique" and r["spin_state"] == "HS" and r["status"] == "ok"]
+    unusual = [r for r in retained_hs if r["Fe_spin"] < min_HS_Fe_spin]
+    ordinary = [r for r in retained_hs if r["Fe_spin"] >= min_HS_Fe_spin]
+    lines.extend(["", "## Main Findings", "",
+        f"Of {len(retained_hs)} analysed HS states, {len(unusual)} have Fe spin below {min_HS_Fe_spin:g}."])
+    if unusual:
+        lines.append("Flagged analysed systems: " + ", ".join(r["refcode"] for r in unusual) + ".")
+    if ordinary:
+        lines.append(f"The other {len(ordinary)} analysed HS states have Fe populations from {min(r['Fe_spin'] for r in ordinary):.6f} to {max(r['Fe_spin'] for r in ordinary):.6f}.")
+    retained_ls = [r for r in rows if r["category"] == "analysed_unique" and r["spin_state"] == "LS" and r["status"] == "ok"]
+    if retained_ls:
+        lines.append(f"The largest printed absolute atomic spin in the {len(retained_ls)} analysed LS states is {max(max(abs(r['Fe_spin']), r['max_abs_nonFe_atom_spin']) for r in retained_ls):.6f}.")
+    lines.extend(["", "## Population Summary", "",
+        "Mulliken spin is the alpha-minus-beta electron population, not a count of formal radicals. "
+        "The expected total is 4 for a quintet and 0 for a singlet. All atoms, including H, are "
+        "included; Gaussian's H-summed duplicate table is ignored. Restricted-singlet zeros, if "
+        "present, are identified as imposed by construction, not an independent electronic-state test.", "",
+        "| Set | Spin | N | Fe spin min | Fe spin median | Fe spin max | Max non-Fe atom absolute spin |",
+        "|---|---|---:|---:|---:|---:|---:|"])
+    for category in ("all_completed", "analysed_unique"):
+        for spin in ("HS", "LS"):
+            chosen = [r for r in rows if r["status"] == "ok" and r["spin_state"] == spin and (category == "all_completed" or r["category"] == category)]
+            if not chosen:
+                continue
+            values = [r["Fe_spin"] for r in chosen]
+            lines.append(f"| {category} | {spin} | {len(chosen)} | {min(values):.6f} | {np.median(values):.6f} | {max(values):.6f} | {max(r['max_abs_nonFe_atom_spin'] for r in chosen):.6f} |")
+    counts = Counter(r.get("population_kind", "error") for r in rows)
+    lines.extend(["", "Population-table types: " + "; ".join(f"{k}: {v}" for k, v in sorted(counts.items())) + ".", "",
+        "## Diagnostic Flags", "",
+        f"Selection thresholds: HS Fe spin below {min_HS_Fe_spin:g}, or an LS absolute atom "
+        f"spin above {max_LS_atom_spin:g}. Multiplicity, atom order, frequencies and total spin "
+        "must also be consistent. Pre-annihilation S(S+1) excess above 0.5 and total charge "
+        "mismatch above 0.001 are diagnostic flags only, not additional exclusion criteria. "
+        "The Fe threshold is only a transparent triage rule. Ordinary covalency and spin polarization "
+        "also redistribute spin. Opposite local spins can cancel, so both signed and absolute sums "
+        "are retained in the CSVs.", "",
+        "| System | Set | Spin | Minimum | Fe spin | Non-Fe net | Max absolute ligand net | S2 before | Flags |",
+        "|---|---|---|---|---:|---:|---:|---:|---|"])
+    flagged = [r for r in rows if r["status"] == "ok" and r["flags"]]
+    for r in flagged:
+        ligand = r.get("max_abs_ligand_net_spin")
+        s2 = r["S2_before"]
+        ligand_text = f"{ligand:.6f}" if ligand is not None else "unavailable"
+        s2_text = f"{s2:.4f}" if s2 is not None else "unavailable"
+        lines.append(f"| {r['refcode']} | {r['category']} | {r['spin_state']} | {r['minimum_state']} | {r['Fe_spin']:.6f} | {r['nonFe_net_spin']:.6f} | {ligand_text} | {s2_text} | {r['flags']} |")
+    lines.extend(["", "## Lowest HS Fe Populations", "",
+        "| System | Set | Fe spin | Non-Fe net | S2 before |", "|---|---|---:|---:|---:|"])
+    lowest = sorted([r for r in rows if r["status"] == "ok" and r["spin_state"] == "HS"], key=lambda r: r["Fe_spin"])[:15]
+    for r in lowest:
+        lines.append(f"| {r['refcode']} | {r['category']} | {r['Fe_spin']:.6f} | {r['nonFe_net_spin']:.6f} | {r['S2_before']} |")
+    lines.extend(["", "## Interpretation Limits", "",
+        "This checks the existing converged solutions, not all possible electronic states. "
+        "A metal-dominated quintet population is consistent with the intended Fe(II) HS description, "
+        "but does not by itself prove a formal oxidation state or ligand redox innocence. "
+        "Substantial ligand spin warrants orbital/electronic inspection; it is not automatically "
+        "a ligand radical. No alternative spin states, wavefunction-stability calculations or "
+        "independent population schemes were computed.", "", "## Parsing and Provenance Checks", "",
+        "Each accepted log must terminate normally, contain the final SCF's complete full-atom "
+        "population table, match the stored state's atom order and frequencies, and have the "
+        "expected multiplicity. The output CSV records the selected state, computation and log path. "
+        "Frequency-SCF and stored optimization energies are reported separately, not assumed identical.", ""])
+    bad = [r for r in rows if r["status"] != "ok"]
+    for r in bad:
+        lines.append(f"- {r['refcode']} {r['spin_state']}: {r['error']}")
+    partitions = [r for r in rows if r["status"] == "ok" and r["ligand_partition_status"] != "verified"]
+    lines.append(f"Per-ligand partitions verified for {sum(r.get('ligand_partition_status') == 'verified' for r in rows)}/{sum(r['status'] == 'ok' for r in rows)} successful states ({len(ligand_rows)} ligand records).")
+    for r in partitions:
+        lines.append(f"- {r['refcode']} {r['spin_state']} ligand partition: {r['ligand_partition_status']}")
+    with open(path, "w") as handle:
+        handle.write("\n".join(lines) + "\n")
+
+####################
+def write_spin_population_audit(rows, ligand_rows, state_path, ligand_path, report_path,
+                                min_HS_Fe_spin=3.0, max_LS_atom_spin=0.1):
+    """Export the production characterization, including failed-state records."""
+    columns = ['refcode', 'category', 'system_path', 'spin_state']
+    for path, records in [(state_path, rows), (ligand_path, ligand_rows)]:
+        fields = list(columns)
+        for record in records:
+            for key in record:
+                if key not in fields:
+                    fields.append(key)
+        write_csv_rows(path, records, fields)
+    write_spin_population_report(report_path, rows, ligand_rows, min_HS_Fe_spin, max_LS_atom_spin)
 
 
 #################################
@@ -1879,10 +2047,10 @@ def draw_ligand_family_core(record, output_path):
                 min(image.height, bounds[3] + 24))).save(output_path)
 
 
-def write_ligand_family_core_catalogue(descriptor_records, map_data, catalogue_path,
+def write_ligand_family_core_catalogue(descriptor_records, map_data, annotations_path, catalogue_path,
                                      core_figures_path, table_path):
     """Refresh grid positions and drawings while preserving curated names and aliases."""
-    annotations = read_csv(catalogue_path)
+    annotations = read_csv(annotations_path)
     names = {(int(row['denticity']), row['core_label']): row for row in annotations}
     if len(names) != len(annotations):
         raise ValueError('The family catalogue contains duplicate denticity/core-label keys')
@@ -1902,7 +2070,7 @@ def write_ligand_family_core_catalogue(descriptor_records, map_data, catalogue_p
             first = members[0]
             key = (int(denticity), first['Core-ring family'])
             if key not in names or not names[key]['ligand_name'].strip():
-                raise ValueError(f'Add a curated ligand name to {catalogue_path} for {key}')
+                raise ValueError(f'Add a curated ligand name to {annotations_path} for {key}')
             metadata = dict(names[key])
             member_ids = sorted(row['Refcode'] for row in members)
             representative = metadata['representative_refcode']
@@ -1928,7 +2096,10 @@ def write_ligand_family_core_catalogue(descriptor_records, map_data, catalogue_p
             draw_ligand_family_core(record, os.path.join(core_figures_path, filename))
             catalogue.append(metadata)
 
-    write_csv_rows(catalogue_path, catalogue, list(annotations[0]))
+    write_csv_rows(catalogue_path, catalogue, [
+        'denticity', 'family_id', 'grid_row', 'grid_column', 'ligand_name', 'short_name',
+        'aliases', 'core_label', 'representative_refcode', 'cif_chemical_name', 'member_refcodes',
+    ])
     write_ligand_family_core_table(catalogue, table_path)
     return catalogue
 

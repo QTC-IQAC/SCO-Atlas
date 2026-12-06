@@ -1,0 +1,8 @@
+subset,N_matched,N_finite_ATLAS,crossing_coverage[%],MAE[K],mean_signed_error[K],median_absolute_error[K],maximum_absolute_error[K]
+source_reported_range_resolved_fits,6,6,100.0,19.5,4.5,11.0,70.0
+all_experimental_estimates,19,18,94.73684210526316,51.94444444444444,-19.166666666666668,19.5,222.0
+experimental_curve_fits,17,16,94.11764705882354,32.0,4.875,15.0,149.0
+reported_fits_not_flagged_extrapolated_or_weak,10,10,100.0,28.2,-13.8,15.0,70.0
+experimental_enthalpy_entropy_ratios,2,2,100.0,211.5,-211.5,211.5,222.0
+hammett_estimates_not_independent_validation,2,2,100.0,47.0,47.0,47.0,84.0
+all_matched_reference_values,21,20,95.23809523809524,51.45,-12.55,19.5,222.0

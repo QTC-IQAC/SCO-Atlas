@@ -21,11 +21,12 @@ release labels and software package versions are independent.
 SCO-Atlas/                 This Repository
 ├── 1-TMC_Thermodynamics/
 │   ├── Bibliography/      Bibliographic lookup and retrieval utilities
+│   ├── Inputs/            Curated reference tables and naming annotations
 │   ├── Notebooks/         Production and diagnostic notebooks and helpers
 │   ├── Outputs/           Derived CSV tables
-│   ├── Figures/           Locally generated figures
-│   │   ├── HTML/          Interactive maps and accompanying CSV tables
 │   │   └── Tables/        LaTeX result tables
+│   ├── Figures/           Locally generated figures
+│   │   └── HTML/          Interactive maps and accompanying CSV tables
 │   └── README.md          Study-specific workflow documentation
 ├── docs/
 │   └── analysis_layers.md Study contents and organization
@@ -39,7 +40,9 @@ be added alongside it when their publication material is ready. See
 [Study contents](docs/analysis_layers.md). Static PNG (and PDF) figures are generated locally by the notebooks
 and are not versioned. `1-TMC_Thermodynamics/Figures/HTML/` contains
 the versioned configurable ligand maps and associated CSV tables for direct
-exploration. Generated LaTeX tables in `Figures/Tables/` are also versioned.
+exploration. Generated LaTeX tables in `Outputs/Tables/` are also versioned.
+Curated inputs are kept separate from generated outputs. Revision-only reports
+remain local and are not part of the published analysis.
 
 ## ATLAS Data Organization
 
